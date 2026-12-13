@@ -15,3 +15,4 @@ build/
 *.egg-info/
 .streamlit/secrets.toml
 .adzuna-quota.sqlite3*
+/DEMO.md

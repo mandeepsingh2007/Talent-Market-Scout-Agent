@@ -1,0 +1,171 @@
+{
+  "summary": "The search found 25 unique Data Analyst ads in Bangalore. 8 appeared in the last 7 days across a sample with 22 known employers.",
+  "insights": [
+    {
+      "finding": "25 relevant ads; 22 identified employers.",
+      "confidence": "Medium",
+      "n_postings": 25,
+      "source_posting_ids": [
+        "5969568911",
+        "5983734064",
+        "5989783492",
+        "5987239980",
+        "5972370915",
+        "5982300432",
+        "5964774530",
+        "6000805227",
+        "6002220974",
+        "6001461608",
+        "6002218969",
+        "5972408749",
+        "5979238099",
+        "5995666089",
+        "6000804540",
+        "5996767200",
+        "5987233012",
+        "5988869393",
+        "5996252513",
+        "5997996462",
+        "5991319463",
+        "5986177203",
+        "5970531286",
+        "5994548741",
+        "5973111570"
+      ]
+    },
+    {
+      "finding": "8 published in the last 7 days.",
+      "confidence": "Low",
+      "n_postings": 8,
+      "source_posting_ids": [
+        "6000805227",
+        "6001461608",
+        "5995666089",
+        "6000804540",
+        "5996767200",
+        "5996252513",
+        "5997996462",
+        "5994548741"
+      ]
+    },
+    {
+      "finding": "Business Intelligence mentioned in 5 ads.",
+      "confidence": "Low",
+      "n_postings": 5,
+      "source_posting_ids": [
+        "5982300432",
+        "5988869393",
+        "6001461608",
+        "6002218969",
+        "6002220974"
+      ]
+    },
+    {
+      "finding": "SQL mentioned in 3 ads.",
+      "confidence": "Low",
+      "n_postings": 3,
+      "source_posting_ids": [
+        "5983734064",
+        "5996767200",
+        "6000805227"
+      ]
+    },
+    {
+      "finding": "AI mentioned in 2 ads.",
+      "confidence": "Low",
+      "n_postings": 2,
+      "source_posting_ids": [
+        "5973111570",
+        "5988869393"
+      ]
+    },
+    {
+      "finding": "Data Analytics mentioned in 2 ads.",
+      "confidence": "Low",
+      "n_postings": 2,
+      "source_posting_ids": [
+        "5986177203",
+        "5988869393"
+      ]
+    },
+    {
+      "finding": "Power BI mentioned in 2 ads.",
+      "confidence": "Low",
+      "n_postings": 2,
+      "source_posting_ids": [
+        "5983734064",
+        "5996767200"
+      ]
+    },
+    {
+      "finding": "Cisco: 2 ads.",
+      "confidence": "Low",
+      "n_postings": 2,
+      "source_posting_ids": [
+        "6001461608",
+        "6002218969"
+      ]
+    },
+    {
+      "finding": "Eurofins GSC IT DC: 2 ads.",
+      "confidence": "Low",
+      "n_postings": 2,
+      "source_posting_ids": [
+        "5969568911",
+        "5988869393"
+      ]
+    },
+    {
+      "finding": "Smiths Detection: 2 ads.",
+      "confidence": "Low",
+      "n_postings": 2,
+      "source_posting_ids": [
+        "5983734064",
+        "5996767200"
+      ]
+    },
+    {
+      "finding": "Pay disclosed in 2/25 ads (8.0%).",
+      "confidence": "Low",
+      "n_postings": 2,
+      "source_posting_ids": [
+        "5987233012",
+        "5997996462"
+      ]
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": {
+      "currency": null,
+      "low_annual": null,
+      "high_annual": null,
+      "median_annual": null,
+      "unavailable": true,
+      "note": "No comparable disclosed pay. Pay disclosed in 2/25 ads (8.0%)."
+    },
+    "top_skills_for_jd": [
+      "Business Intelligence",
+      "SQL",
+      "AI",
+      "Data Analytics",
+      "Power BI"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "8/25 posted within 7 days; 22 known employers. Mixed signals of competing demand.",
+  "run_notes": [
+    "Request: Data Analyst, Bangalore",
+    "Clarifications: {}",
+    "Approved plan: {\"title_variants\":[\"Data Analyst\",\"Data Analytics Analyst\",\"Data Analysis Specialist\"],\"location\":\"Bangalore\",\"country_code\":\"in\",\"max_days_old\":30,\"target_count\":25,\"broaden_steps\":[{\"kind\":\"title_variants\",\"max_days_old\":null},{\"kind\":\"date_window\",\"max_days_old\":60}],\"assumptions\":[\"All seniority levels and work modes included.\"]}",
+    "Edited fields: title_variants, target_count, assumptions",
+    "Currency preference: INR (no FX conversion).",
+    "Data Analyst, page 1: 25 returned; HTTP attempts: 1.",
+    "Adzuna remaining: 20/25 local trial, 2/3 this run.",
+    "Round 1: 30 days, 25 new unique ads; 25 total, approved target 25.",
+    "Analysed: 25; excluded as off-role: 0.",
+    "Pay exclusions: 23 missing/invalid, 0 predicted, 2 unclear currency, period or full-time status."
+  ],
+  "postings_analysed": 25,
+  "kind": "market_brief"
+}
