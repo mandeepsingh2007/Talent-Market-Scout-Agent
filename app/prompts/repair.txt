@@ -1,0 +1,1 @@
+Return one corrected JSON object matching the required schema. Validation error:
