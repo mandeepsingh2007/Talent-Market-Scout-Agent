@@ -5,7 +5,6 @@ from pydantic import BaseModel, ValidationError
 
 from app.llm import ModelError, estimate_tokens, get_llm, invoke_groq
 from app.prompts import load_prompt
-from app.schemas.brief import MarketBrief
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -16,13 +15,13 @@ def schema_cost(schema: type[BaseModel]) -> int:
 
 def invoke_structured(
     schema: type[T], system: str, human: str, *,
-    output: int = 600, check: Callable[[T], None] | None = None,
+    output: int = 600, check: Callable[[T], None] | None = None, use_json_schema: bool = False,
 ) -> T:
     # include_raw wraps the model; binding max_tokens on that wrapper loses the limit.
     model = get_llm().model_copy(update={"max_tokens": output})
     for attempt in range(2):
         # Groq may reject nested function arguments; repair directly against the JSON schema.
-        method = "function_calling" if schema is MarketBrief and not attempt else "json_schema"
+        method = "json_schema" if use_json_schema or attempt else "function_calling"
         runner = model.with_structured_output(schema, method=method, include_raw=True)
         try:
             response = invoke_groq(runner, system, human, schema_cost(schema), output)

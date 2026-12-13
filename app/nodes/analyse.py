@@ -67,7 +67,7 @@ def analyse_batch(state: Batch) -> dict:
 
     try:
         response = invoke_structured(BatchExtractionList, load_prompt("batch_analyse.txt"),
-                                     state["prompt"], output=state["output"], check=check)
+                                     state["prompt"], output=state["output"], check=check, use_json_schema=True)
         result = BatchResult(batch_index=state["index"], extractions=response.items)
     except ModelError as exc:
         result = BatchResult(batch_index=state["index"], failed=True, error=str(exc))

@@ -9,6 +9,7 @@ from langchain_groq import ChatGroq
 
 from app import llm
 from app.nodes import fetch
+from app.nodes.analyse import BatchExtractionList
 from app.schemas.analysis import ClarityAssessment
 from app.tools.adzuna import SearchArgs, search_adzuna_jobs
 from app.tools.quota import reserve_request
@@ -97,12 +98,13 @@ def test_chatgroq_structured_and_tool_wire_format(monkeypatch, clock):
         requests.append(payload)
         if "response_format" in payload:
             fmt = payload["response_format"]
-            assert fmt["type"] == "json_schema" and fmt["json_schema"]["name"] == "ClarityAssessment"
-            message = {"role": "assistant", "content": json.dumps({"is_clear": True})}
+            assert fmt["type"] == "json_schema" and fmt["json_schema"]["name"] == "BatchExtractionList"
+            item = {"posting_id": "1", "relevant": True, "skills": ["SQL"]}
+            message = {"role": "assistant", "content": json.dumps({"items": [item]})}
         else:
             name = payload["tools"][0]["function"]["name"]
-            args = ARGS.model_dump()
-            if len(requests) == 2:
+            args = {"is_clear": True} if name == "ClarityAssessment" else ARGS.model_dump()
+            if len(requests) == 3:
                 args["where"] = "Dallas"
             call = {"id": "call_1", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}
             message = {"role": "assistant", "content": None, "tool_calls": [call]}
@@ -119,9 +121,11 @@ def test_chatgroq_structured_and_tool_wire_format(monkeypatch, clock):
         assert llm_structured.invoke_structured(ClarityAssessment, "system", "input").is_clear
         assert len(requests) == 1
         assert requests[0].get("max_tokens", requests[0].get("max_completion_tokens")) == 600
+        batch = llm_structured.invoke_structured(BatchExtractionList, "system", "input", use_json_schema=True)
+        assert batch.items[0].skills == ["SQL"]
         assert fetch.choose_page([ARGS], 0, "") == ARGS
-        assert len(requests) == 3
-        assert requests[1].get("max_tokens", requests[1].get("max_completion_tokens")) == 220
+        assert len(requests) == 4
+        assert requests[2].get("max_tokens", requests[2].get("max_completion_tokens")) == 220
         assert llm.shared_budget().used < 1000
 
 
