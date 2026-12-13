@@ -1,25 +1,25 @@
-# Talent Market Scout: design and trade-offs
+# Talent Market Scout Agent
 
-## Graph and state
+## Architecture
 
-I used LangGraph because a hiring request can pause, change scope and return to search. `ScoutState` keeps the request, answers, approved filters, posting IDs and analysis together. Groq chooses among approved Adzuna queries. Python validates the tool call and computes the numbers. A single Pydantic object produces both JSON and Markdown, so the two reports cannot disagree on pay.
+I used a LangGraph `StateGraph` because the agent needs to pause for a hiring manager and sometimes return to search. The typed `ScoutState` carries the request, answers, approved plan, postings, reviewed IDs, retry count and batch results. Keeping these together lets the graph widen a search without losing the approved scope or reviewing the same ad twice.
 
-## Pause / resume
+The model selects an approved Adzuna query through a LangChain tool. The graph checks the match count after deduplication and again after the model rejects unrelated roles. Below `min(15, approved target)`, it can try another title and then a wider date range, subject to the request budget.
 
-“Engineer, Texas” needs a discipline and geographic scope. “Data Analyst, Bangalore” can skip clarification. Both users can edit the plan before any jobs request. LangGraph replays the interrupted node, so the previous node saves the questions or plan first. `Command(resume=...)` uses the same thread and `MemorySaver` checkpoint without repeating the model call.
+The model reads ads in parallel batches. Python merges the evidence and computes confidence per finding: 1–14 supporting ads is Low, 15–39 Medium, and 40+ High only with consistent evidence. I chose 15 and 40 because one ad accounts for 6.7% and 2.5% of the evidence respectively. One validated Pydantic brief supplies both JSON and Markdown.
 
-## When is there enough evidence?
+## Human-in-the-loop
 
-I stop broadening at `min(15, approved target)` unique matches. A keyword hit can be a recruiter mentioning the role. If the model rejects enough hits to drop below that minimum, the graph checks the remaining budget and tries approved titles, then a wider date window. It never changes location or broadens more than twice.
+For “Engineer, Texas,” the agent paused to ask about discipline and location. The [demo answers](samples/ambiguous_request/questions.json) narrowed the search to software engineering in Austin. “Data Analyst, Bangalore” skipped clarification. Both paths paused for the user to edit or approve the plan before any Adzuna call.
 
-Confidence is separate from the search target. I count distinct supporting ads **per finding**. With 1–14 ads (Low), a single ad represents more than 7% of the evidence. At 15–39 (Medium) that influence falls from 6.7% to 2.6%. At 40+ (High) it is at most 2.5%. Incomplete batches, partial retrieval or inconsistent inputs cap confidence at Medium. These thresholds describe sample depth, not statistical certainty. In the [Bangalore run](samples/clear_request/brief.md), volume was Medium (25 ads), but Business Intelligence was Low (five mentions).
+`MemorySaver` checkpoints the run. The UI sends `Command(resume=...)` on the same thread. Since LangGraph restarts the interrupted node, I generate and save the questions or plan in the preceding node so resuming doesn't repeat the model call.
 
-## What can go wrong?
+## Failure modes
 
-Short descriptions hide skills. Missing IDs can merge similar openings at one employer. Disclosed pay may lack a period or currency, so I report disclosure across all relevant ads but compute annual percentiles only from comparable, non-predicted values. The outlook measures competing ads, not candidate supply.
+The [Austin brief](samples/ambiguous_request/brief.md) ranked “Search Ai Platform” as a top skill. All four mentions came from Elastic. Counting distinct ads still lets one employer's product language look like a market-wide requirement.
 
-Two `Send` workers share a token budget. If extraction fails, the brief flags the affected batch and keeps listing fields. If the final model changes a verified number, it gets one repair before Python renders the verified brief. With no evidence, a separate notice distinguishes an empty search from failed retrieval.
+In [Bangalore](samples/clear_request/brief.md), two of 25 ads disclosed pay, but neither supported an annual comparison. The brief reports 8% disclosure and leaves the salary band unavailable. The hiring outlook can also overstate difficulty because ads measure employer demand, not candidate supply.
 
-## Next improvements
+## What’s next
 
-`InMemoryStore` remembers a chosen currency across threads in one session, but a restart loses it. I would add authenticated persistent storage with expiration and calibrate the confidence thresholds against repeated searches across markets.
+I'd show how many employers mention each skill and flag terms that appear at only one company. I'd also compare outlook predictions with actual time-to-hire data and add persistent checkpoints so a server restart doesn't lose a paused review.
